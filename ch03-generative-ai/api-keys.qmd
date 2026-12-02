@@ -1,0 +1,106 @@
+---
+title: "API Keys for OpenAI and Mistral"
+subtitle: "Chapter 3: access to models hosted by a provider"
+date: 2026-12-03
+date-format: "D MMMM YYYY"
+---
+
+Closed models, and the largest open-weight ones, are reached through a provider's API. A program sends text to the provider and receives the model's answer, and the provider charges for the request. The provider knows which account is calling by a secret string, the *API key*. This page explains how to obtain one from OpenAI and from Mistral AI, how to cap what it can spend, and how to store it so that `quallmer` can use it without the key ever appearing in a script. The [Getting Started](../getting-started.qmd) page shows the same storage for any other provider.
+
+::: callout-note
+## What was checked, and when
+
+The steps follow each provider's documentation as read on 3 December 2026. The providers redesign their consoles and rename plans often, so button labels may differ from those below. The addresses and the order of the steps are the stable part.
+:::
+
+::: callout-important
+## Before you send anything
+
+What a provider does with the text you send depends on its terms, on the service, and sometimes on the plan. Read the entries for these providers on the [model providers' data policies](../ch05-ethics/provider-policies.qmd) page, and the providers' current terms, before sending confidential or personal material.
+:::
+
+## Three Rules for Any Key
+
+1. **A key is a password that spends money.** Anyone who has it can make requests at your expense.
+2. **Never put a key in a script or a repository.** Store it as an environment variable, as shown at the end of this page.
+3. **A key is shown once.** Both providers display the full key only when it is created. Copy it into a password manager at that moment, or be ready to create another.
+
+## OpenAI
+
+1. **Create an account** on the API platform at [platform.openai.com](https://platform.openai.com). A ChatGPT subscription is a separate product from the API, and neither pays for the other. The API is billed by use.
+2. **Add credit.** Go to the [billing page](https://platform.openai.com/account/billing/overview) and add a payment method and prepaid credit. OpenAI sets an approved usage limit for new accounts, and the limit rises as the account is used.
+3. **Set a spending limit.** On the [limits page](https://platform.openai.com/settings/organization/limits), set an alert so that an email arrives once spending passes an amount you choose. A *hard* limit stops all requests when the amount is reached, which protects the budget but halts a coding run midway. Read OpenAI's note on spend limits before enabling one.
+4. **Create a key** on the [API keys page](https://platform.openai.com/api-keys). OpenAI recommends one project per purpose, with a key that belongs to the project, and recommends setting an expiry date on the key. Give it a name that says what it is for, create it, and copy it immediately.
+5. **Store it** under the name `OPENAI_API_KEY`, as described below.
+
+Monitor spending on the [usage page](https://platform.openai.com/usage).
+
+## Mistral
+
+1. **Create an account** at [console.mistral.ai](https://console.mistral.ai). New accounts start in what the documentation calls *Free mode*, which does not include API use. A key used in Free mode fails with an HTTP 402 error.
+2. **Enable API use.** Open the [subscription page](https://admin.mistral.ai/subscription) of the admin panel. Pay-as-you-go use is prepaid, so credit must be added before it can be enabled. Mistral's paid plans, among them Pro, Team, and Education, also include API use.
+3. **Set a spending limit.** On the subscription page, set the monthly overage cap for pay-as-you-go use. The [spending limits page](https://admin.mistral.ai/organization/spending-limits) sets limits per organisation, workspace, user, or key, with an email warning at 90 and 100 per cent. Requests fail with an HTTP 402 error once a limit is reached.
+4. **Create a key** on the [API keys page](https://console.mistral.ai/api-keys). Choose *New key*, give it a name, set an expiry date, and create it. The full key appears once. A key belongs to the workspace in which it was created, and its workspace and expiry cannot be changed afterwards.
+5. **Store it** under the name `MISTRAL_API_KEY`, as described below.
+
+Monitor spending on the [usage page](https://admin.mistral.ai/organization/usage). Mistral's terms for its API differ by plan, and the policies page records them.
+
+## Storing a Key for R
+
+`quallmer` reads each provider's key from an environment variable. The most convenient place to set one is the file `.Renviron` in your home folder, which R reads at startup. Open it from R:
+
+```{r}
+#| label: edit-renviron
+#| eval: false
+usethis::edit_r_environ()
+```
+
+Add a line for each key, with the key you copied in place of the placeholder, and save the file:
+
+```
+OPENAI_API_KEY=your-openai-key
+MISTRAL_API_KEY=your-mistral-key
+```
+
+Restart R, so that it reads the file. Never commit `.Renviron` to a repository, and never paste a key into a chat, an email, or a page of code.
+
+Check that R can see each key without printing it:
+
+```{r}
+#| label: check-keys
+#| eval: false
+nzchar(Sys.getenv("OPENAI_API_KEY"))
+nzchar(Sys.getenv("MISTRAL_API_KEY"))
+```
+
+Each line returns `TRUE` when a key is set.
+
+## Making a First Request
+
+A model is named by its provider and its identifier, separated by a slash. Model identifiers change as providers release and retire models, so take the current one from the provider's model list and record it, with the date, in the study. Start with a small sample, since a request costs money. The identifiers below are examples. The chunks are not run when the page is built.
+
+```{r}
+#| label: first-request
+#| eval: false
+library(quallmer)
+
+# OpenAI
+coded_openai <- qlm_code(
+  head(data_corpus_LMRDsample, 5),
+  codebook = data_codebook_sentiment,
+  model = "openai/gpt-4o-mini"
+)
+
+# Mistral AI
+coded_mistral <- qlm_code(
+  head(data_corpus_LMRDsample, 5),
+  codebook = data_codebook_sentiment,
+  model = "mistral/mistral-small-latest"
+)
+```
+
+If a request fails, the message usually says why. An *invalid key* error (HTTP 401) means that the key was copied wrongly or that R was not restarted after the file changed. A *payment required* error (HTTP 402) means that no credit is available, or that a spending limit has been reached. A *model not found* error means that the identifier is wrong or that the model has been retired.
+
+## Costs
+
+A provider prices each request by the amount of text in and out, in units called tokens, and the price per token differs greatly between models. Check the provider's current price list for the model you chose, and run a small sample first so that the cost of the full corpus can be estimated before it is spent. For work with material that must not leave your machine, see [Running a Model Locally with Ollama](ollama.qmd).

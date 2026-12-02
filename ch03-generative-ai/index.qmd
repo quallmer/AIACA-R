@@ -1,0 +1,11 @@
+---
+title: "Understanding Generative AI for Content Analysis"
+subtitle: "Chapter 3: companion material"
+---
+
+Chapter 3 of the book explains how large language models work, what separates open-weight models from closed ones, and where LLM coding sits among the other tools for turning text into data. It distinguishes models run on the researcher's own machine from models reached through a provider's API. The chapter has no study of its own. Its companion pages explain how to set up either kind of access.
+
+- **[Running a Model Locally with Ollama](ollama.qmd).** Installing Ollama, downloading an open-weight model, and coding with it from R. Nothing leaves the machine, and no account or payment is needed.
+- **[API Keys for OpenAI and Mistral](api-keys.qmd).** Creating an account, funding it, limiting the spending, generating a key, and storing it where `quallmer` can read it.
+
+Which of the two to use is a research-design decision, and Chapter 5 of the book discusses it. The [model providers' data policies](../ch05-ethics/provider-policies.qmd) record what each provider says it does with material sent to its API.

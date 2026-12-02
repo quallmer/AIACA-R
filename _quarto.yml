@@ -47,6 +47,11 @@ website:
         contents:
           # When the chapter's pages arrive, make this a section and list
           # them under `contents:` in order, ending with exercises.qmd.
+          - section: "3. Understanding Generative AI for Content Analysis"
+            href: ch03-generative-ai/index.qmd
+            contents:
+              - ch03-generative-ai/ollama.qmd
+              - ch03-generative-ai/api-keys.qmd
           - section: "4. Designing AI-Assisted Content Analysis"
             href: ch04-research-design/index.qmd
             contents:

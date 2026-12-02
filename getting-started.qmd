@@ -45,7 +45,7 @@ Add a line for each provider to be used, save the file, and restart R. For examp
 ANTHROPIC_API_KEY=your-key-here
 ```
 
-Never put a key in a script, and never commit `.Renviron` to a repository.
+Never put a key in a script, and never commit `.Renviron` to a repository. Step-by-step setup for [OpenAI and Mistral](ch03-generative-ai/api-keys.qmd) is on its own page, as is [running a model locally with Ollama](ch03-generative-ai/ollama.qmd), which needs no key.
 
 A model is named by its provider and its identifier. The request below asks a model to code a sample of film reviews with a sentiment codebook that ships with `quallmer`:
 

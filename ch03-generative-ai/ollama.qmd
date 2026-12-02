@@ -1,0 +1,114 @@
+---
+title: "Running a Model Locally with Ollama"
+subtitle: "Chapter 3: open-weight models on your own machine"
+date: 2026-12-03
+date-format: "D MMMM YYYY"
+---
+
+[Ollama](https://ollama.com) is a free program that downloads open-weight models and runs them on your own computer. Chapter 3 of the book explains why the weights of such a model can be kept and shared. For a researcher the practical consequences are that the text being coded never leaves the machine, that no account, key, or payment is needed, and that the exact release used can be recorded and kept. The price is speed and quality: a laptop runs small models, which code less accurately than the large models that providers host. A small local model is well suited to learning the workflow, to testing a coding specification before paying for a larger model, and to material that may not be sent elsewhere.
+
+::: callout-note
+## What was checked, and when
+
+The steps below follow Ollama's documentation as read on 3 December 2026. Installers, model names, and sizes change often. If a step does not match what you see, the [Ollama documentation](https://docs.ollama.com) is the authority.
+:::
+
+## What You Need
+
+- **Memory.** The example model below is a download of 6 GB, and it needs at least that much free memory to run: graphics memory, or unified memory on a Mac. With less, Ollama uses ordinary memory, and answers come more slowly. A machine with 16 GB is comfortable, and one with 8 GB is marginal.
+- **Disk.** Models are stored in a folder in your home directory, and each one you keep takes space of the order of its download size.
+- **Operating system.** macOS 14 (Sonoma) or newer, Windows 10 (version 22H2) or newer, or Linux.
+
+## Installing Ollama
+
+::: {.panel-tabset}
+
+### macOS
+
+1. Download the installer from [ollama.com/download](https://ollama.com/download).
+2. Open the downloaded `ollama.dmg` and drag Ollama into the *Applications* folder.
+3. Start Ollama from *Applications*. On first start it offers to link the `ollama` command into your path. Accept, so that the commands below work in a terminal.
+
+### Windows
+
+1. Download `OllamaSetup.exe` from [ollama.com/download](https://ollama.com/download).
+2. Run it. It installs for your own account and does not need administrator rights.
+3. Ollama then runs in the background, and its icon appears in the system tray.
+
+### Linux
+
+Run the installer script in a terminal:
+
+```bash
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+Unlike the macOS and Windows applications, the Linux installation does not always start the server for you. If the commands below report that they cannot connect, start it:
+
+```bash
+ollama serve
+```
+
+:::
+
+Check that the command is available:
+
+```bash
+ollama -v
+```
+
+Ollama serves models on your own machine at `http://localhost:11434`. Nothing is sent to the internet when a model answers, although downloading a model does use the network.
+
+## Downloading a Model
+
+A model is downloaded once and then kept. The name has two parts, the model and a tag that selects its size, as in `ministral-3:8b`, the model used on this page.
+
+```bash
+ollama pull ministral-3:8b
+```
+
+`ollama list` shows the models on your machine. To check that a model answers, chat with it, and type `/bye` to leave:
+
+```bash
+ollama run ministral-3:8b
+```
+
+[Ministral 3](https://ollama.com/library/ministral-3) is a family of open-weight models released under the Apache 2.0 licence, with a context window of 256,000 tokens. It comes in three sizes. The `8b` tag, a download of 6 GB, is a good balance for a recent laptop. The `3b` tag (3 GB) suits a machine with little memory, and the `14b` tag (9 GB) gives better answers where the memory allows. The model needs a recent version of Ollama, so update it if the download is refused. Which models are worth downloading changes every few months, and the [Ollama library](https://ollama.com/library) lists the alternatives with their sizes.
+
+::: callout-tip
+## Record what you used
+
+Chapter 3 recommends recording the model and its version. For a local model, record the full name with its tag. The output of `ollama show` gives further detail, such as the number of parameters and the quantisation, and the digest that `ollama list` prints identifies the exact release downloaded.
+:::
+
+## Coding with a Local Model from R
+
+`quallmer` addresses a local model as `"ollama/"` followed by the model name. The call is the same as for a provider's model, and only the `model` argument changes. Ollama must be running, and the model must already be downloaded. The chunk below is not run when the page is built.
+
+```{r}
+#| label: code-local
+#| eval: false
+library(quallmer)
+
+coded <- qlm_code(
+  data_corpus_LMRDsample,
+  codebook = data_codebook_sentiment,
+  model = "ollama/ministral-3:8b"
+)
+```
+
+No key is needed for a model on your own machine. If R cannot connect, the usual causes are that the Ollama application is not running, that the server was not started on Linux, or that the model name does not match one that `ollama list` shows.
+
+A small model is much less capable than the models the book's worked examples use, so expect more coding errors and less adherence to the output format. Validate its results against human coding exactly as you would for any other coder.
+
+## Choosing Between Local and Hosted Models
+
+| | Local model (Ollama) | Hosted model (API) |
+|:--|:--|:--|
+| Where the text goes | Stays on your machine | Sent to the provider |
+| Cost | None per request | Charged per request |
+| Quality | Small models only, on a typical laptop | The strongest models available |
+| Speed | Depends on your hardware | Fast, within the provider's rate limits |
+| Reproducibility | You keep the exact weights | Depends on the provider keeping the version |
+
+For the key setup that hosted models need, see [API Keys for OpenAI and Mistral](api-keys.qmd).
